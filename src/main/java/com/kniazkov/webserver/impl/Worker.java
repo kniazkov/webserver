@@ -99,7 +99,9 @@ final class Worker implements Runnable {
         try (socket) {
             configureSocket();
 
-            // All requests on this persistent connection share the same peer.
+            /*
+             * All requests on this persistent connection share the same peer.
+             */
             final InetAddress remoteAddress = socket.getInetAddress();
             final ByteSource source = new SocketByteSource(socket);
             final SocketResponseWriter writer =

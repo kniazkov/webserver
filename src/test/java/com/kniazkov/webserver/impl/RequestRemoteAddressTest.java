@@ -50,7 +50,9 @@ final class RequestRemoteAddressTest extends WorkerBaseTest {
             assertReply(first, "127.0.0.1 /first");
             assertReply(second, "127.0.0.2 /second");
 
-            // The first connection must still retain its own peer after the second is served.
+            /*
+             * The first connection must retain its peer after the second is served.
+             */
             final String form = "ip=192.0.2.4";
             send(first, "POST /third?ip=192.0.2.5 HTTP/1.1\r\n"
                 + "Host: localhost\r\nConnection: close\r\n"
