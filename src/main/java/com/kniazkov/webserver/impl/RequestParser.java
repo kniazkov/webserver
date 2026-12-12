@@ -71,12 +71,15 @@ final class RequestParser {
      *     the byte source.
      * @param options
      *     the server options.
+     * @param remoteAddress
+     *     the connection peer, or null if unavailable.
      * @param continueSender
      *     the interim response sender.
      */
     private RequestParser(
         final ByteSource source,
         final Options options,
+        final InetAddress remoteAddress,
         final ContinueSender continueSender
     ) {
         this.options = options;
@@ -85,7 +88,7 @@ final class RequestParser {
             source,
             options.getMaxRequestSize()
         );
-        builder = new RequestBuilder();
+        builder = new RequestBuilder().setRemoteAddress(remoteAddress);
     }
 
     /**
@@ -162,8 +165,9 @@ final class RequestParser {
             return new RequestParser(
                 source,
                 options,
+                remoteAddress,
                 continueSender
-            ).parse(remoteAddress);
+            ).parse();
         } catch (
             ConnectionClosedException
                 | ConnectionTimeoutException exception
@@ -189,8 +193,6 @@ final class RequestParser {
     /**
      * Parses the complete request.
      *
-     * @param remoteAddress
-     *     the connection peer, or null if unavailable.
      * @return
      *     the parsed request.
      * @throws IOException
@@ -198,8 +200,7 @@ final class RequestParser {
      * @throws ServerException
      *     if the request is invalid.
      */
-    private Request parse(final InetAddress remoteAddress)
-        throws IOException, ServerException {
+    private Request parse() throws IOException, ServerException {
         try {
             parseHeaders();
             validateVersion();
@@ -209,7 +210,7 @@ final class RequestParser {
             parseCookies();
             parseBody();
 
-            final Request result = builder.build(remoteAddress);
+            final Request result = builder.build();
             body = null;
             return result;
         } catch (ServerException exception) {

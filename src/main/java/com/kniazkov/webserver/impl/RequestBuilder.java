@@ -22,6 +22,11 @@ import java.util.Map;
 final class RequestBuilder {
 
     /**
+     * The connection peer, or null for requests built without a socket.
+     */
+    private InetAddress remoteAddress;
+
+    /**
      * The request headers.
      */
     private RequestHeaders headers;
@@ -157,7 +162,20 @@ final class RequestBuilder {
     }
 
     /**
-     * Builds a request when there is no connection peer.
+     * Sets the connection peer.
+     *
+     * @param value
+     *     the address of the connected peer, or null if unavailable.
+     * @return
+     *     this builder.
+     */
+    RequestBuilder setRemoteAddress(final InetAddress value) {
+        remoteAddress = value;
+        return this;
+    }
+
+    /**
+     * Builds an immutable HTTP request.
      *
      * @return
      *     the HTTP request.
@@ -165,20 +183,6 @@ final class RequestBuilder {
      *     if mandatory request data is missing.
      */
     Request build() throws ServerException {
-        return build(null);
-    }
-
-    /**
-     * Builds an immutable HTTP request.
-     *
-     * @param remoteAddress
-     *     the connection peer, or null if unavailable.
-     * @return
-     *     the HTTP request.
-     * @throws ServerException
-     *     if mandatory request data is missing.
-     */
-    Request build(final InetAddress remoteAddress) throws ServerException {
         if (headers == null) {
             throw new ServerException("Request headers are not specified");
         }
