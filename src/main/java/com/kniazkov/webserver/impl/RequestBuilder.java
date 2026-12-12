@@ -10,6 +10,7 @@ import com.kniazkov.webserver.RequestPath;
 import com.kniazkov.webserver.ServerException;
 import com.kniazkov.webserver.UploadedFile;
 
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,6 +20,11 @@ import java.util.Map;
  * Builds HTTP requests.
  */
 final class RequestBuilder {
+
+    /**
+     * The connection peer, or null for requests built without a socket.
+     */
+    private InetAddress remoteAddress;
 
     /**
      * The request headers.
@@ -156,6 +162,19 @@ final class RequestBuilder {
     }
 
     /**
+     * Sets the connection peer.
+     *
+     * @param value
+     *     the address of the connected peer, or null if unavailable.
+     * @return
+     *     this builder.
+     */
+    RequestBuilder setRemoteAddress(final InetAddress value) {
+        remoteAddress = value;
+        return this;
+    }
+
+    /**
      * Builds an immutable HTTP request.
      *
      * @return
@@ -172,6 +191,7 @@ final class RequestBuilder {
         }
 
         return new RequestImpl(
+            remoteAddress,
             headers,
             path,
             query,

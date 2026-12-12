@@ -15,6 +15,7 @@ import com.kniazkov.webserver.RequestPath;
 import com.kniazkov.webserver.ServerException;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.io.InputStream;
 import java.util.List;
 
@@ -70,12 +71,15 @@ final class RequestParser {
      *     the byte source.
      * @param options
      *     the server options.
+     * @param remoteAddress
+     *     the connection peer, or null if unavailable.
      * @param continueSender
      *     the interim response sender.
      */
     private RequestParser(
         final ByteSource source,
         final Options options,
+        final InetAddress remoteAddress,
         final ContinueSender continueSender
     ) {
         this.options = options;
@@ -84,7 +88,7 @@ final class RequestParser {
             source,
             options.getMaxRequestSize()
         );
-        builder = new RequestBuilder();
+        builder = new RequestBuilder().setRemoteAddress(remoteAddress);
     }
 
     /**
@@ -110,7 +114,7 @@ final class RequestParser {
     }
 
     /**
-     * Parses an HTTP request and sends an interim response when requested.
+     * Parses a request from a source without a connection peer.
      *
      * @param source
      *     the byte source.
@@ -130,10 +134,38 @@ final class RequestParser {
         final Options options,
         final ContinueSender continueSender
     ) throws IOException, ServerException {
+        return parse(source, options, null, continueSender);
+    }
+
+    /**
+     * Parses an HTTP request and sends an interim response when requested.
+     *
+     * @param source
+     *     the byte source.
+     * @param options
+     *     the server options.
+     * @param remoteAddress
+     *     the connection peer, or null if unavailable.
+     * @param continueSender
+     *     the interim response sender.
+     * @return
+     *     the parsed request.
+     * @throws IOException
+     *     if the interim response cannot be sent.
+     * @throws ServerException
+     *     if the request is invalid or cannot be read.
+     */
+    static Request parse(
+        final ByteSource source,
+        final Options options,
+        final InetAddress remoteAddress,
+        final ContinueSender continueSender
+    ) throws IOException, ServerException {
         try {
             return new RequestParser(
                 source,
                 options,
+                remoteAddress,
                 continueSender
             ).parse();
         } catch (
