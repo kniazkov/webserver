@@ -4,8 +4,10 @@
 
 package com.kniazkov.webserver;
 
+import java.net.InetAddress;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Represents an HTTP request.
@@ -14,6 +16,21 @@ import java.util.Map;
  * by this interface are immutable.
  */
 public interface Request {
+
+    /**
+     * Returns the IP address of the peer on the accepted connection.
+     * <p>
+     * This is the directly connected peer (the proxy itself for proxied
+     * requests), not an address supplied in HTTP headers or parameters.
+     * No reverse DNS lookup is performed.
+     *
+     * @return
+     *     the peer address without a port, or empty if unavailable.
+     * @since 2.1.0
+     */
+    default Optional<InetAddress> getRemoteAddress() {
+        return Optional.empty();
+    }
 
     /**
      * Returns the request headers.

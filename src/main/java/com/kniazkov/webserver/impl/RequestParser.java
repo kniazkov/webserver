@@ -15,6 +15,7 @@ import com.kniazkov.webserver.RequestPath;
 import com.kniazkov.webserver.ServerException;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.io.InputStream;
 import java.util.List;
 
@@ -110,7 +111,7 @@ final class RequestParser {
     }
 
     /**
-     * Parses an HTTP request and sends an interim response when requested.
+     * Parses a request from a source without a connection peer.
      *
      * @param source
      *     the byte source.
@@ -130,12 +131,39 @@ final class RequestParser {
         final Options options,
         final ContinueSender continueSender
     ) throws IOException, ServerException {
+        return parse(source, options, null, continueSender);
+    }
+
+    /**
+     * Parses an HTTP request and sends an interim response when requested.
+     *
+     * @param source
+     *     the byte source.
+     * @param options
+     *     the server options.
+     * @param remoteAddress
+     *     the connection peer, or null if unavailable.
+     * @param continueSender
+     *     the interim response sender.
+     * @return
+     *     the parsed request.
+     * @throws IOException
+     *     if the interim response cannot be sent.
+     * @throws ServerException
+     *     if the request is invalid or cannot be read.
+     */
+    static Request parse(
+        final ByteSource source,
+        final Options options,
+        final InetAddress remoteAddress,
+        final ContinueSender continueSender
+    ) throws IOException, ServerException {
         try {
             return new RequestParser(
                 source,
                 options,
                 continueSender
-            ).parse();
+            ).parse(remoteAddress);
         } catch (
             ConnectionClosedException
                 | ConnectionTimeoutException exception
@@ -161,6 +189,8 @@ final class RequestParser {
     /**
      * Parses the complete request.
      *
+     * @param remoteAddress
+     *     the connection peer, or null if unavailable.
      * @return
      *     the parsed request.
      * @throws IOException
@@ -168,7 +198,8 @@ final class RequestParser {
      * @throws ServerException
      *     if the request is invalid.
      */
-    private Request parse() throws IOException, ServerException {
+    private Request parse(final InetAddress remoteAddress)
+        throws IOException, ServerException {
         try {
             parseHeaders();
             validateVersion();
@@ -178,7 +209,7 @@ final class RequestParser {
             parseCookies();
             parseBody();
 
-            final Request result = builder.build();
+            final Request result = builder.build(remoteAddress);
             body = null;
             return result;
         } catch (ServerException exception) {

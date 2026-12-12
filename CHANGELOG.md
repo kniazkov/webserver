@@ -7,6 +7,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 No changes yet.
 
+## [2.1.0] - 2026-12-12
+
+### Added
+
+- Exposed the accepted connection's peer IP through `Request.getRemoteAddress()`
+  without reading forwarding headers or performing reverse DNS.
+
 ## [2.0.0] - 2026-08-25
 
 Version 2.0.0 is a complete redesign and is not source-compatible with 1.x.
@@ -38,5 +45,6 @@ Version 2.0.0 is a complete redesign and is not source-compatible with 1.x.
 - Removed external runtime dependencies.
 - The running server now keeps the JVM alive until `Server.stop()` is called.
 
-[Unreleased]: https://github.com/kniazkov/webserver/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/kniazkov/webserver/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/kniazkov/webserver/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/kniazkov/webserver/releases/tag/v2.0.0

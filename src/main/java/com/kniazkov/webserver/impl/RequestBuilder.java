@@ -10,6 +10,7 @@ import com.kniazkov.webserver.RequestPath;
 import com.kniazkov.webserver.ServerException;
 import com.kniazkov.webserver.UploadedFile;
 
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -156,7 +157,7 @@ final class RequestBuilder {
     }
 
     /**
-     * Builds an immutable HTTP request.
+     * Builds a request when there is no connection peer.
      *
      * @return
      *     the HTTP request.
@@ -164,6 +165,20 @@ final class RequestBuilder {
      *     if mandatory request data is missing.
      */
     Request build() throws ServerException {
+        return build(null);
+    }
+
+    /**
+     * Builds an immutable HTTP request.
+     *
+     * @param remoteAddress
+     *     the connection peer, or null if unavailable.
+     * @return
+     *     the HTTP request.
+     * @throws ServerException
+     *     if mandatory request data is missing.
+     */
+    Request build(final InetAddress remoteAddress) throws ServerException {
         if (headers == null) {
             throw new ServerException("Request headers are not specified");
         }
@@ -172,6 +187,7 @@ final class RequestBuilder {
         }
 
         return new RequestImpl(
+            remoteAddress,
             headers,
             path,
             query,

@@ -10,14 +10,21 @@ import com.kniazkov.webserver.ServerException;
 import com.kniazkov.webserver.UploadedData;
 import com.kniazkov.webserver.UploadedFile;
 
+import java.net.InetAddress;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Immutable implementation of an HTTP request.
  */
 final class RequestImpl implements ManagedRequest {
+
+    /**
+     * The connection peer, or null when the request has no socket.
+     */
+    private final InetAddress remoteAddress;
 
     /**
      * The request headers.
@@ -57,6 +64,8 @@ final class RequestImpl implements ManagedRequest {
     /**
      * Creates an HTTP request.
      *
+     * @param remoteAddress
+     *     the connection peer, or null if unavailable.
      * @param headers
      *     the request headers.
      * @param path
@@ -73,6 +82,7 @@ final class RequestImpl implements ManagedRequest {
      *     the original request body.
      */
     RequestImpl(
+        final InetAddress remoteAddress,
         final RequestHeaders headers,
         final RequestPath path,
         final Map<String, List<String>> query,
@@ -81,6 +91,7 @@ final class RequestImpl implements ManagedRequest {
         final Map<String, String> cookies,
         final StoredUploadedData body
     ) {
+        this.remoteAddress = remoteAddress;
         this.headers = headers;
         this.path = path;
         this.query = copyLists(query);
@@ -88,6 +99,11 @@ final class RequestImpl implements ManagedRequest {
         this.files = copyLists(files);
         this.cookies = Map.copyOf(cookies);
         this.body = body;
+    }
+
+    @Override
+    public Optional<InetAddress> getRemoteAddress() {
+        return Optional.ofNullable(remoteAddress);
     }
 
     @Override

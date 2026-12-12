@@ -32,13 +32,13 @@ Version **2.0.0** is a complete redesign of the original library.
 
 ## Installation
 
-Use the following dependency for version 2.0.0:
+Use the following dependency for version 2.1.0:
 
 ```xml
 <dependency>
     <groupId>com.kniazkov</groupId>
     <artifactId>webserver</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
 </dependency>
 ```
 
@@ -97,6 +97,21 @@ then available through `server.getPort()`.
 
 A `Handler` receives a parsed `Request` and an `Environment`. The environment
 currently provides the `ResponseFactory` used to build responses.
+
+### Connection Peer
+
+`getRemoteAddress()` returns the IP of the directly connected peer, without a
+port. To display the numeric address without a DNS lookup:
+
+```java
+final String peer = request.getRemoteAddress()
+    .map(java.net.InetAddress::getHostAddress)
+    .orElse("unknown");
+```
+
+When a reverse proxy opens the connection, the peer is the proxy. The library
+does not use forwarding headers to infer the original client's address.
+Requests created without a connection may return an empty optional.
 
 ### Headers and Paths
 
